@@ -5,9 +5,14 @@ def positional_encoding(seq_len: int, d_model: int, base: float = 10000.0) -> np
     Returns a NumPy array of shape (seq_len, d_model).
     """
     # Write code here
-    pos = np.arange(seq_len)[:, None]
-    i = np.arange(d_model)
+    pos = np.arange(seq_len)[:, np.newaxis]
+    i = np.arange(0, d_model, 2)
+
+    frequencies = 1 / base ** (i / d_model)
+
+    result = np.zeros((seq_len, d_model))
+
+    result[:, 0::2] = np.sin(pos * frequencies)
+    result[:, 1::2] = np.cos(pos * frequencies[:d_model // 2])
     
-    angles = pos / (base ** ((i // 2 * 2) / d_model))
-    
-    return np.where(i % 2 == 0, np.sin(angles), np.cos(angles))
+    return result
